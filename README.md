@@ -23,7 +23,7 @@ current use. A missing match means `unknown`.
 
 ## Install
 
-Python 3.12 or newer. Until a PyPI release is published:
+Python 3.13 or newer. Until a PyPI release is published:
 
 ```sh
 pip install 'govdomains[data] @ git+https://github.com/themains/govdomains.git'
@@ -271,7 +271,7 @@ streaming collection, pagination, checkpoints, failure recovery, bundled data
 integrity, and parsing of archived Govdirectory pages.
 
 Docker CI uses the standard `python:3.14-slim` image; override `PYTHON_IMAGE` to
-test another supported version. GitHub CI tests Python 3.12 and 3.14 through
+test another supported version. GitHub CI tests Python 3.13 and 3.14 through
 py-canon's shared workflow.
 
 ## Validation status
