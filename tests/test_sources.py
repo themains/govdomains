@@ -122,7 +122,7 @@ def test_fetch_cisa_observation_and_failure():
 
 
 @pytest.mark.parametrize(
-    ("address", "scope", "label"),
+    ("address", "scope", "expected_label"),
     [
         ("https://platform.example/", "exact", "government"),
         ("//platform.example/", "exact", "government"),
@@ -131,7 +131,7 @@ def test_fetch_cisa_observation_and_failure():
         ("//platform.example/#agency", "page", "unknown"),
     ],
 )
-def test_whitespace_does_not_change_import_scope(address, scope, label):
+def test_whitespace_does_not_change_import_scope(address, scope, expected_label):
     padded = f"  {address}  "
     snapshot = parse_list(f"hostname\n{padded}\n", source="directory")
     item = snapshot.evidence[0]
@@ -140,5 +140,5 @@ def test_whitespace_does_not_change_import_scope(address, scope, label):
     assert snapshot.metadata["counts"]["page_scoped"] == int(scope == "page")
     result = Classifier(snapshot.evidence).classify_one(padded)
     assert result.hostname == "platform.example"
-    assert result.label == label
+    assert result.label == expected_label
     assert result.path_ignored == (scope == "page")
