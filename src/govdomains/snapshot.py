@@ -4,7 +4,6 @@ import csv
 import hashlib
 import io
 import json
-import tempfile
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -27,17 +26,9 @@ def atomic_write(path: str | Path, text: str) -> None:
     """Write UTF-8 text by replacing a temporary file on the same filesystem."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    name = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent, delete=False
-        ) as handle:
-            name = handle.name
-            handle.write(text)
-        Path(name).replace(path)
-    finally:
-        if name and Path(name).exists():
-            Path(name).unlink()
+    temp = path.with_name(path.name + ".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.replace(path)
 
 
 @dataclass
