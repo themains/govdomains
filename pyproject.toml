@@ -7,7 +7,7 @@ name = "govdomains"
 version = "0.1.0"
 description = "Infer government affiliation from domain patterns and source evidence; collect reproducible hostname samples."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{name = "Gaurav Sood"}]
@@ -15,7 +15,6 @@ keywords = ["government", "domains", "common-crawl", "classification", "research
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Topic :: Internet :: WWW/HTTP",
   "Topic :: Scientific/Engineering :: Information Analysis",
@@ -23,7 +22,7 @@ classifiers = [
 dependencies = ["idna>=3.7", "requests>=2.32", "urllib3>=2.2"]
 
 [project.optional-dependencies]
-data = ["pyarrow>=21"]
+data = ["pyarrow>=22"]
 collect = ["beautifulsoup4>=4.13"]
 
 [project.urls]
@@ -45,6 +44,8 @@ filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 88
+# One below requires-python: py-canon's CI runs preen on 3.13, which cannot parse
+# the 3.14-only `except A, B:` that `ruff format` writes for py314.
 target-version = "py313"
 
 [tool.ruff.lint]
@@ -89,7 +90,7 @@ source-exclude = ["docs/_build/**", "docs/api/**", "*.bak"]
 
 [dependency-groups]
 docs = ["sphinx>=8", "furo", "myst-parser", "sphinx-copybutton", "py-canon @ git+https://github.com/gojiplus/py-canon@v1"]
-test = ["pytest>=8", "pytest-cov>=6", "pyarrow>=21", "beautifulsoup4>=4.13"]
+test = ["pytest>=8", "pytest-cov>=6", "pyarrow>=22", "beautifulsoup4>=4.13"]
 dev = [{include-group = "test"}, "ruff>=0.14", "pyright>=1.1.390", "pre-commit>=4"]
 
 [tool.coverage.run]

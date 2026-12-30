@@ -10,6 +10,12 @@ from govdomains import Classifier, Evidence, Rule, load_rules, normalize_hostnam
         ("https://政务.cn/", "xn--zfr164b.cn"),
         ("service.agency.gov", "service.agency.gov"),
         ("//agency.gov/path", "agency.gov"),
+        ("agency.gov?next=https://other.example/", "agency.gov"),
+        ("agency.gov/go?u=https://other.example", "agency.gov"),
+        ("agency.gov#https://other.example", "agency.gov"),
+        ("//www.sch%C3%B6rfling.eu/", "www.xn--schrfling-27a.eu"),
+        ("//www.sch%c3%b6rfling.eu/", "www.xn--schrfling-27a.eu"),
+        ("gov", "gov"),
     ],
 )
 def test_normalize(value, host):
@@ -30,6 +36,15 @@ def test_normalize(value, host):
         "agency.gov\nexample.org",
         "https://a..gov/",
         "ftp://agency.gov/",
+        "https://http://agency.gov/page",
+        "https://http//agency.gov/page",
+        "http:/agency.gov",
+        "//localhost",
+        "//gov/",
+        "https://agency.gov%2F.example.org/",
+        "//user%40agency.gov/",
+        "https://127.0.0%2E1/",
+        "https://%FF.gov/",
         None,
     ],
 )

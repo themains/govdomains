@@ -74,7 +74,7 @@
       "default": true,
       "file": "govdirectory.parquet",
       "format": "govdirectory_html",
-      "hosts": 12787,
+      "hosts": 12792,
       "index_input": {
         "fetched_at": "2026-11-06T04:46:08.898097+00:00",
         "raw_path": "data/raw/2026-11-06/govdirectory/countries.jsonl.gz",
@@ -86,7 +86,7 @@
           "agency_rows": 2208,
           "counts": {
             "empty": 14,
-            "invalid": 4,
+            "invalid": 0,
             "page_scoped": 88,
             "rows": 2208
           },
@@ -641,7 +641,7 @@
           "agency_rows": 22,
           "counts": {
             "empty": 1,
-            "invalid": 1,
+            "invalid": 0,
             "page_scoped": 2,
             "rows": 22
           },
@@ -686,8 +686,8 @@
           "agency_rows": 766,
           "counts": {
             "empty": 25,
-            "invalid": 0,
-            "page_scoped": 182,
+            "invalid": 1,
+            "page_scoped": 181,
             "rows": 766
           },
           "fetched_at": "2026-11-06T04:46:26.192516+00:00",
@@ -701,7 +701,7 @@
           "agency_rows": 2154,
           "counts": {
             "empty": 9,
-            "invalid": 1,
+            "invalid": 0,
             "page_scoped": 16,
             "rows": 2154
           },
@@ -785,22 +785,22 @@
       "license_url": "https://www.govdirectory.org/about/",
       "observed_on": "2026-11-06",
       "population_completeness": "unknown",
-      "rows": 14401,
-      "sha256": "e74f695d3ffbeeec2fa4ee507c074b8376c539aeaf810a6ad270dc7747b6430b"
+      "rows": 14406,
+      "sha256": "4c48df932913d4b385007fd368fe02b7454a936c1d6b766402124accf9bad157"
     },
     "govdirectory_research": {
       "date_basis": "unknown original collection date; Git date is not an observation date",
       "default": false,
       "file": "govdirectory_research.parquet",
       "format": "govdirectory",
-      "hosts": 9696,
+      "hosts": 9695,
       "inputs": [
         {
           "agency_rows": null,
           "counts": {
             "empty": 1875,
-            "invalid": 0,
-            "page_scoped": 834,
+            "invalid": 1,
+            "page_scoped": 833,
             "rows": 12255
           },
           "fetched_at": null,
@@ -815,8 +815,8 @@
       "license_url": "https://www.govdirectory.org/about/",
       "observed_on": null,
       "population_completeness": "unknown",
-      "rows": 10380,
-      "sha256": "b885f65b9583c624bed7c17c6c531ee69228775eef71cf06ee148881f38b88a8",
+      "rows": 10379,
+      "sha256": "b29eb6f2552f96b661a75059490a9876f0bb313650c2b155c600285a983479d2",
       "upstream_revision": "3a294e2a12abf53a5a6f04a2657038e630393e76"
     }
   }

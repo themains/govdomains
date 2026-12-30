@@ -9,20 +9,20 @@ normalized tables occupy about 1.9 MB.
 | Snapshot | Source rows | Empty addresses | Rejected addresses | Unique hostnames |
 |---|---:|---:|---:|---:|
 | CISA, retrieved 2026-11-06 | 17,025 | 0 | 0 | 17,025 |
-| Govdirectory, collected 2026-11-06 | 20,107 | 5,700 | 6 | 12,787 |
+| Govdirectory, collected 2026-11-06 | 20,107 | 5,700 | 1 | 12,792 |
 | CISA research extract, date unknown | 12,047 | 0 | 0 | 12,047 |
-| Govdirectory research extract, date unknown | 12,255 | 1,875 | 0 | 9,696 |
+| Govdirectory research extract, date unknown | 12,255 | 1,875 | 1 | 9,695 |
 
 Govdirectory's published index enumerates 46 jurisdiction pages, all of which
 were archived and parsed. Its pages report a source update date of 2026-09-25;
 the collection date is later and is recorded separately. The older extract
-covers 34 source labels. The updated list shares 9,368 hostnames with that
-extract, adds 3,419, and does not contain 328 of its hostnames. These are changes
+covers 34 source labels. The updated list shares 9,373 hostnames with that
+extract, adds 3,419, and does not contain 322 of its hostnames. These are changes
 in source membership, not established government adoption or abandonment dates.
 The package does not union the older extract into the default snapshot.
 
-The default CISA/Govdirectory union has 29,800 listed candidate hostnames;
-29,450 receive a government inference when combined with the bundled patterns.
+The default CISA/Govdirectory union has 29,805 listed candidate hostnames;
+29,456 receive a government inference when combined with the bundled patterns.
 The rest have only page-scoped positive observations outside the matching rules.
 These are hostname counts, not counts of government organizations. Aliases and
 subdomains remain distinct. Source completeness and independent affiliation
@@ -121,9 +121,9 @@ tables, run only `build` against the checked-in catalog and raw archives.
 Requests are serial with a short delay, verified TLS, timeouts, and the package's
 retry policy. A failed collection can be resumed; it is not published as an empty
 list. Unexpected page structure fails parsing. Missing website fields and invalid
-hostnames are counted separately. Govdirectory's six rejected address rows are
-localized to Austria (4), Russia (1), and Switzerland (1); their original values
-remain in the archived source pages. Non-root website addresses keep page scope,
+hostnames are counted separately. Each Govdirectory table rejects one address, a
+malformed listing for Sweden's National Claims Adjustment Board
+(`https://http://...`); the original value remains in the archived source. Non-root website addresses keep page scope,
 so shared platforms are not automatically classified as government hosts.
 
 Publication is deliberate: review the catalog, rejected counts, membership
