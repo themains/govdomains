@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Read an address's hostname and page scope in one parse. Surrounding whitespace no longer changes page scope. Bare hostnames whose query or path contains a URL, and percent-encoded international hostnames, are now accepted. URLs that name a one-label host, such as `https://http//agency.gov`, are now rejected.
+- Rebuild the Govdirectory tables from the same archives. Six agencies with percent-encoded hostnames are added, and two malformed listings recorded as a host named `http` are removed.
 - Saved snapshots and CSV exports get ordinary permissions. They were readable only by their owner.
-- Adopt py-canon shared workflows, uv/uv_build, dependency groups, Ruff, Pyright, and strict pytest settings; require Python 3.12 or newer.
+- Adopt py-canon shared workflows, uv/uv_build, dependency groups, Ruff, Pyright, and strict pytest settings; require Python 3.14 or newer.
 - Add Sphinx/Furo documentation with a README include, generated API pages, and executable guide examples.
 - Remove the redundant implementation specification and legacy setuptools/Flake8 configuration.
 - Name the Python list-import option `source_format`; the CLI flag remains `--format`.

@@ -23,7 +23,7 @@ current use. A missing match means `unknown`.
 
 ## Install
 
-Python 3.13 or newer. Until a PyPI release is published:
+Python 3.14 or newer. Until a PyPI release is published:
 
 ```sh
 pip install 'govdomains[data] @ git+https://github.com/themains/govdomains.git'
@@ -56,9 +56,9 @@ uses only patterns.
 | Bundle | Unique listed hostnames | Observation date | Default |
 |---|---:|---|---|
 | `cisa` | 17,025 | 2026-11-06 UTC retrieval | Yes |
-| `govdirectory` | 12,787 | 2026-11-06 UTC collection | Yes |
+| `govdirectory` | 12,792 | 2026-11-06 UTC collection | Yes |
 | `cisa_research` | 12,047 | Unknown, retained from gov_privacy | No |
-| `govdirectory_research` | 9,696 | Unknown, retained from gov_privacy | No |
+| `govdirectory_research` | 9,695 | Unknown, retained from gov_privacy | No |
 
 The Govdirectory snapshot covers its 46 published jurisdiction pages, including
 the European Union. Those pages can omit government bodies. The package retains
@@ -274,8 +274,8 @@ streaming collection, pagination, checkpoints, failure recovery, bundled data
 integrity, and parsing of archived Govdirectory pages.
 
 Docker CI uses the standard `python:3.14-slim` image; override `PYTHON_IMAGE` to
-test another supported version. GitHub CI tests Python 3.13 and 3.14 through
-py-canon's shared workflow.
+test another supported version. GitHub CI tests Python 3.14 through py-canon's
+shared workflow.
 
 ## Validation status
 
