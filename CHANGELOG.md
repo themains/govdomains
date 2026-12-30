@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Read an address's hostname and page scope in one parse. Surrounding whitespace no longer changes page scope. Bare hostnames whose query or path contains a URL, and percent-encoded international hostnames, are now accepted. URLs that name a one-label host, such as `https://http//agency.gov`, are now rejected.
 - Saved snapshots and CSV exports get ordinary permissions. They were readable only by their owner.
 - Adopt py-canon shared workflows, uv/uv_build, dependency groups, Ruff, Pyright, and strict pytest settings; require Python 3.12 or newer.
 - Add Sphinx/Furo documentation with a README include, generated API pages, and executable guide examples.
