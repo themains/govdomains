@@ -56,9 +56,9 @@ uses only patterns.
 | Bundle | Unique listed hostnames | Observation date | Default |
 |---|---:|---|---|
 | `cisa` | 17,025 | 2026-11-06 UTC retrieval | Yes |
-| `govdirectory` | 12,787 | 2026-11-06 UTC collection | Yes |
+| `govdirectory` | 12,792 | 2026-11-06 UTC collection | Yes |
 | `cisa_research` | 12,047 | Unknown, retained from gov_privacy | No |
-| `govdirectory_research` | 9,696 | Unknown, retained from gov_privacy | No |
+| `govdirectory_research` | 9,695 | Unknown, retained from gov_privacy | No |
 
 The Govdirectory snapshot covers its 46 published jurisdiction pages, including
 the European Union. Those pages can omit government bodies. The package retains

@@ -15,7 +15,7 @@ the latest shipped snapshots, whose retrieval dates are in the catalog.
 ['cisa', 'cisa_research', 'govdirectory', 'govdirectory_research']
 >>> snapshot = load_bundled()
 >>> len(snapshot.hostnames)
-29800
+29805
 ```
 
 These are candidate hostnames, including subdomains and page-scoped listings.
