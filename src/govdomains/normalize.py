@@ -67,6 +67,8 @@ def parse_address(value: str) -> Address:
         raise ValueError("Invalid IDNA hostname") from exc
     if len(host) > 253 or not re.search(r"[a-z]", host.rsplit(".", 1)[-1]):
         raise ValueError("Invalid hostname")
+    # `host//` counts as the root: in the archived lists, every address written that
+    # way is an agency's own front page.
     is_page = bool(parsed.path.strip("/") or parsed.query or parsed.fragment)
     # A rule suffix such as `gov` has one label. In a URL, one label is a typo:
     # `https://http//agency.gov` names the host `http`.

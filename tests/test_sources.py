@@ -126,6 +126,7 @@ def test_fetch_cisa_observation_and_failure():
     [
         ("https://platform.example/", "exact", "government"),
         ("//platform.example/", "exact", "government"),
+        ("https://platform.example//", "exact", "government"),
         ("platform.example/agency", "page", "unknown"),
         ("platform.example/?agency=1", "page", "unknown"),
         ("//platform.example/#agency", "page", "unknown"),
