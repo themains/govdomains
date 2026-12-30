@@ -2,12 +2,15 @@
 
 import json
 from collections import defaultdict
-from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from importlib.resources import files
+from typing import TYPE_CHECKING
 
 from .normalize import normalize_hostname, parse_address
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 LABELS = {"government", "not_government", "unknown"}
 
@@ -143,7 +146,7 @@ class Classifier:
         cutoff = as_of or datetime.now(UTC).date().isoformat()
         try:
             host, path_ignored = parse_address(value)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return Result(None, "unknown", "error", "invalid_input")
         matches = [
             r

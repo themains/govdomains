@@ -123,9 +123,7 @@ retry policy. A failed collection can be resumed; it is not published as an empt
 list. Unexpected page structure fails parsing. Missing website fields and invalid
 hostnames are counted separately. Each Govdirectory table rejects one address, a
 malformed listing for Sweden's National Claims Adjustment Board
-(`https://http://...`); the original value remains in the archived source.
-Python 3.13 drops a trailing `?` from an address and 3.14 keeps it, so rebuild with
-3.14 to reproduce the shipped tables. Non-root website addresses keep page scope,
+(`https://http://...`); the original value remains in the archived source. Non-root website addresses keep page scope,
 so shared platforms are not automatically classified as government hosts.
 
 Publication is deliberate: review the catalog, rejected counts, membership

@@ -66,7 +66,7 @@ class Snapshot:
         atomic_write(path, canonical({**payload, "sha256": digest(payload)}) + "\n")
 
     @classmethod
-    def load(cls, path: str | Path) -> "Snapshot":
+    def load(cls, path: str | Path) -> Snapshot:
         """Load a snapshot after checking its schema version and checksum."""
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         checksum = payload.pop("sha256")
@@ -77,7 +77,7 @@ class Snapshot:
         )
 
     @classmethod
-    def merge(cls, *snapshots: "Snapshot") -> "Snapshot":
+    def merge(cls, *snapshots: Snapshot) -> Snapshot:
         """Union observations, not successive states of a complete registry."""
         return cls(
             tuple(e for s in snapshots for e in s.evidence),
