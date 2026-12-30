@@ -119,3 +119,29 @@ def test_fetch_cisa_observation_and_failure():
     assert snapshot.evidence[0].observed_on
     with pytest.raises(requests.HTTPError):
         fetch_list("cisa", session=Session(Response(error=True)))
+
+
+@pytest.mark.parametrize(
+    ("address", "scope", "expected_label"),
+    [
+        ("https://platform.example/", "exact", "government"),
+        ("//platform.example/", "exact", "government"),
+        ("https://platform.example//", "exact", "government"),
+        ("platform.example/agency", "page", "unknown"),
+        ("platform.example/?agency=1", "page", "unknown"),
+        ("//platform.example/#agency", "page", "unknown"),
+        ("platform.example?next=https://other.example/", "page", "unknown"),
+        ("platform.example#https://other.example/", "page", "unknown"),
+    ],
+)
+def test_whitespace_does_not_change_import_scope(address, scope, expected_label):
+    padded = f"  {address}  "
+    snapshot = parse_list(f"hostname\n{padded}\n", source="directory")
+    item = snapshot.evidence[0]
+    assert item.attributes["source_value"] == address
+    assert item.scope == scope
+    assert snapshot.metadata["counts"]["page_scoped"] == int(scope == "page")
+    result = Classifier(snapshot.evidence).classify_one(padded)
+    assert result.hostname == "platform.example"
+    assert result.label == expected_label
+    assert result.path_ignored == (scope == "page")

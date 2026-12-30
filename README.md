@@ -126,8 +126,11 @@ govdomains rules --country 'India'
 
 Evidence applies at the scope recorded by its source. A listing for one page
 on a commercial platform cannot establish that the whole platform is
-governmental. Evidence for an exact hostname does not extend to its parent,
-siblings, or subdomains.
+governmental. List imports infer page scope from a non-root path, query, or
+fragment. When constructing `Evidence` yourself, pass the hostname and set
+`scope="page"` for a page listing. The default `scope="exact"` applies to the
+whole host even if you pass a URL. Exact evidence does not extend to the
+host's parent, siblings, or subdomains.
 
 ## Collect and combine sources
 

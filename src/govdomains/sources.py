@@ -12,7 +12,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .core import Evidence, validate_date
-from .normalize import has_page_path, normalize_hostname
+from .normalize import parse_address
 from .snapshot import Snapshot
 
 SOURCES = {
@@ -97,11 +97,11 @@ def parse_list(
             counts["empty"] += 1
             continue
         try:
-            host = normalize_hostname(value)
+            host, is_page = parse_address(value)
         except ValueError:
             counts["invalid"] += 1
             continue
-        scope = "page" if has_page_path(value) else "exact"
+        scope = "page" if is_page else "exact"
         counts["page_scoped"] += scope == "page"
         evidence.append(
             Evidence(

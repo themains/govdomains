@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from importlib.resources import files
 
-from .normalize import has_page_path, normalize_hostname
+from .normalize import normalize_hostname, parse_address
 
 LABELS = {"government", "not_government", "unknown"}
 
@@ -142,8 +142,7 @@ class Classifier:
         validate_date(as_of)
         cutoff = as_of or datetime.now(UTC).date().isoformat()
         try:
-            host = normalize_hostname(value)
-            path_ignored = has_page_path(value)
+            host, path_ignored = parse_address(value)
         except (ValueError, TypeError):
             return Result(None, "unknown", "error", "invalid_input")
         matches = [

@@ -4,6 +4,7 @@ exclude = [
   # Normalization and rejection fixtures are not live destinations.
   '//(user:secret@)?agency\.gov(?:/.*|\./.*)?$',
   '//xn--zfr164b\.cn/',
+  '//http/',
   '//a\.gov/other,',
   # This literal is a prefix; the builder appends a pinned revision and path.
   '//raw\.githubusercontent\.com/themains/gov_privacy/$',
