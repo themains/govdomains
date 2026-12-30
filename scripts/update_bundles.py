@@ -59,7 +59,7 @@ def fetch_archive(session, url, path):
             if record["url"] != url:
                 raise ValueError("Archive URL differs from requested source")
             return record
-        except ValueError, OSError, EOFError, zlib.error:
+        except (ValueError, OSError, EOFError, zlib.error):
             pass
     with session.get(url, timeout=(15, 90)) as response:
         body = response.content.decode("utf-8")

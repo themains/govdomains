@@ -7,15 +7,13 @@ import re
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+
+import requests
 
 from .core import Evidence, load_rules
 from .normalize import normalize_hostname
 from .snapshot import Snapshot
 from .sources import http_session
-
-if TYPE_CHECKING:
-    import requests
 
 
 def _observe(hosts: dict, record: dict, suffix: str | None = None) -> None:

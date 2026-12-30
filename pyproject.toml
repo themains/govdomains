@@ -44,7 +44,9 @@ filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py314"
+# One below requires-python: py-canon's CI runs preen on 3.13, which cannot parse
+# the 3.14-only `except A, B:` that `ruff format` writes for py314.
+target-version = "py313"
 
 [tool.ruff.lint]
 external = ["DOC"]
