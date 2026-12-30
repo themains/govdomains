@@ -32,6 +32,12 @@ def parse_address(value: str) -> Address:
     A non-root path, query, or fragment makes the address a page. It is never
     treated as evidence about its hosting domain.
 
+    Args:
+        value: A hostname or HTTP(S) URL. Surrounding whitespace is ignored.
+
+    Returns:
+        The hostname and whether the address names a page on it.
+
     Raises:
         ValueError: When the address does not name a valid hostname.
     """
@@ -40,7 +46,8 @@ def parse_address(value: str) -> Address:
     value = value.strip()
     if any(c.isspace() or ord(c) < 32 for c in value) or "\\" in value:
         raise ValueError("Whitespace, controls, and backslashes are not allowed")
-    parsed = urlsplit(value if _HAS_AUTHORITY.match(value) else "//" + value)
+    is_url = _HAS_AUTHORITY.match(value) is not None
+    parsed = urlsplit(value if is_url else "//" + value)
     if parsed.scheme and parsed.scheme not in {"http", "https"}:
         raise ValueError("Only HTTP(S) URLs are supported")
     if parsed.username is not None or parsed.password is not None:
@@ -63,7 +70,7 @@ def parse_address(value: str) -> Address:
     is_page = bool(parsed.path.strip("/") or parsed.query or parsed.fragment)
     # A rule suffix such as `gov` has one label. In a URL, one label is a typo:
     # `https://http//agency.gov` names the host `http`.
-    if "." not in host and (parsed.scheme or is_page):
+    if "." not in host and (is_url or is_page):
         raise ValueError("A URL must name a full hostname")
     return Address(host, is_page)
 
