@@ -130,6 +130,8 @@ def test_fetch_cisa_observation_and_failure():
         ("platform.example/agency", "page", "unknown"),
         ("platform.example/?agency=1", "page", "unknown"),
         ("//platform.example/#agency", "page", "unknown"),
+        ("platform.example?next=https://other.example/", "page", "unknown"),
+        ("platform.example#https://other.example/", "page", "unknown"),
     ],
 )
 def test_whitespace_does_not_change_import_scope(address, scope, expected_label):
