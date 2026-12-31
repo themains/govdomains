@@ -45,8 +45,8 @@ destinations to investigate. Install the `collect` extra for HTML parsing.
 from govdomains import Classifier, extract_outbound_links
 
 links = extract_outbound_links(
-    '<p>Health Department: <a href="https://clinic.example.org/">Services</a></p>',
-    source_url="https://county.gov/directory",
+    '<p>Health Department: <a href="//clinic.example.org/">Services</a></p>',
+    source_url="https://agency.gov/directory",
     observed_on="2026-12-01",
 )
 classifier = Classifier()

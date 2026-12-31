@@ -2,7 +2,7 @@ import pytest
 
 from govdomains import OutboundLink, extract_outbound_links
 
-SOURCE = "https://county.gov/contacts"
+SOURCE = "https://agency.gov/contacts"
 
 
 def extract(html):
@@ -11,17 +11,17 @@ def extract(html):
 
 def test_occurrences_scope_and_context():
     html = b"""
-    <p>Health department: <a href="//www.agency.org"><b>Contact</b> us</a></p>
-    <a href="https://www.agency.org/?q=1">Search</a>
-    <a href="https://www.agency.org/#contact">Jump</a>
-    <a href="//www.agency.org">Again</a>
+    <p>Health department: <a href="//www.example.org"><b>Contact</b> us</a></p>
+    <a href="https://www.example.org/?q=1">Search</a>
+    <a href="//www.example.org/#contact">Jump</a>
+    <a href="//www.example.org">Again</a>
     """
     links = extract_outbound_links(html, source_url=SOURCE, observed_on="2020-04-19")
     assert links[0] == OutboundLink(
         SOURCE,
         "2020-04-19",
-        "https://www.agency.org",
-        "www.agency.org",
+        "https://www.example.org",
+        "www.example.org",
         "root",
         "Contact us",
         "Health department: Contact us",
@@ -36,18 +36,18 @@ def test_reject_invalid_and_same_site_links():
         for url in [
             "",
             "/help",
-            "https://dept.county.gov",
+            "//dept.agency.gov",
             "mailto:a@example.org",
             "tel:123",
             "javascript:void(0)",
-            "https://user:pass@host.org",
-            "https://bad.org:invalid",
-            "https://[oops",
-            "https://127.0.0.1",
-            "https://host.invalid",
+            "//user:pass@host.org",
+            "//bad.org:invalid",
+            "//[oops",
+            "//127.0.0.1",
+            "//host.invalid",
             "//host.org/a b",
-            "https://host.org\\path",
-            "https://bad\nhost.org",
+            "//host.org\\path",
+            "//bad\nhost.org",
         ]
     )
     assert extract(html) == []
@@ -55,7 +55,7 @@ def test_reject_invalid_and_same_site_links():
 
 def test_external_base_and_private_suffix():
     links = extract_outbound_links(
-        '<base href="https://b.github.io/dir/"><base href="https://ignored.net/">'
+        '<base href="//b.github.io/dir/"><base href="//ignored.net/">'
         '<a href="../docs"><img alt="Minutes"></a><a href="//a.github.io">same</a>',
         source_url="https://a.github.io/",
     )
@@ -67,10 +67,10 @@ def test_external_base_and_private_suffix():
 
 def test_malformed_base_and_form_links():
     html = """
-    <base href="https://[broken">
+    <base href="//[broken">
     <div hidden><a href="//hidden.org"></a></div>
     <template><a href="//template.org"></a></template>
-    <form action="https://login.org">
+    <form action="//login.org">
     <a href="//bücher.de" aria-label="Library"></a></form>
     """
     (link,) = extract(html)
@@ -87,7 +87,7 @@ def test_context_in_long_block():
 
 
 @pytest.mark.parametrize(
-    "source", ["county.gov", "//county.gov", "https://foo.invalid"]
+    "source", ["agency.gov", "//agency.gov", "https://foo.invalid"]
 )
 def test_source_must_be_absolute(source):
     with pytest.raises(ValueError, match="absolute source URL"):
@@ -101,8 +101,8 @@ def test_invalid_date():
 
 def test_directory_labels_next_to_url_anchors():
     links = extract(
-        'City Council: <a href="https://council.org">council.org</a><br>'
-        'Police Dept.: <a href="https://police.org">police.org</a><br>'
+        'City Council: <a href="//council.org">council.org</a><br>'
+        'Police Dept.: <a href="//police.org">police.org</a><br>'
     )
     assert [r.context for r in links] == [
         "City Council: council.org",
