@@ -20,6 +20,8 @@ Captured pages
 .. autosummary::
    :toctree: api
 
+   govdomains.extract_outbound_links
+   govdomains.OutboundLink
    govdomains.score_content
    govdomains.ContentScore
 
