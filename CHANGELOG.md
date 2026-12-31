@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Stop Common Crawl resumes if the index page count has changed. The existing checkpoint stays intact.
+- Reject duplicate column names in list and crawl imports.
+- Preserve CISA suborganization names in imports and restore 870 values in the bundled snapshot.
 - Read an address's hostname and page scope in one parse. Surrounding whitespace no longer changes page scope. Bare hostnames whose query or path contains a URL, and percent-encoded international hostnames, are now accepted. URLs that name a one-label host, such as `https://http//agency.gov`, are now rejected.
 - Rebuild the Govdirectory tables from the same archives. Six agencies with percent-encoded hostnames are added, and two malformed listings recorded as a host named `http` are removed.
 - Saved snapshots and CSV exports get ordinary permissions. They were readable only by their owner.
