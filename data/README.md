@@ -3,8 +3,7 @@
 The wheel contains normalized Parquet observations and their manifest in
 `src/govdomains/data/bundled/`. Raw response bodies and the build input catalog
 live here in `data/raw/`, outside the wheel. Parsing/building never requires
-network access. The raw archives occupy about 1.6 MB compressed; the four
-normalized tables occupy about 1.9 MB.
+network access. The five normalized tables include three opt-in research lists.
 
 | Snapshot | Source rows | Empty addresses | Rejected addresses | Unique hostnames |
 |---|---:|---:|---:|---:|
@@ -12,6 +11,7 @@ normalized tables occupy about 1.9 MB.
 | Govdirectory, collected 2026-11-06 | 20,107 | 5,700 | 1 | 12,792 |
 | CISA research extract, date unknown | 12,047 | 0 | 0 | 12,047 |
 | Govdirectory research extract, date unknown | 12,255 | 1,875 | 1 | 9,695 |
+| UScityURL, September 2022 with later corrections | 19,518 | 5,795 | 0 | 13,633 |
 
 Govdirectory's published index enumerates 46 jurisdiction pages, all of which
 were archived and parsed. Its pages report a source update date of 2026-09-25;
@@ -43,6 +43,16 @@ accuracy are unknown.
   those same fields from archived HTML, preserving every website link if a row
   has several. It retains name, raw type, source jurisdiction label, Govdirectory
   entity link, original website address, and reported source update date.
+- **[UScityURL](https://github.com/caimeng2/UScityURL)** by Meng Cai, Huiqing
+  Huang and Travis Decaminada ([2023 paper](https://doi.org/10.1177/23998083231190961)),
+  licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The [codebook](https://github.com/caimeng2/UScityURL/blob/master/codebook.txt)
+  dates collection to September 2022. The [archived revision](https://github.com/caimeng2/UScityURL/blob/f533039e410c7a1bb757c01959530999760eea69/UScityURL.csv)
+  includes corrections through February 2025. We leave the individual observation
+  dates null and store the collection month separately. We omit blank addresses,
+  normalize hostnames and retain 145 page listings among 13,723 observations.
+  Each includes the original URL, municipality, state, GEOID, availability flag
+  and attribution. Include the credit, license link and changes when sharing.
 - **Research extracts:** the CISA and combined Govdirectory files from
   [gov_privacy](https://github.com/themains/gov_privacy), pinned to the Git commit
   recorded in `data/raw/catalog.json`. The source observation dates are unknown.
@@ -51,8 +61,7 @@ accuracy are unknown.
 The current Govdirectory index also includes India and the European Union.
 This does not replace the much larger NIC India directory used in gov_privacy.
 That directory's [website policy](https://igod.gov.in/website_policies) requires
-permission for reproduction, so it is not redistributed here. GSA is also left
-out of this first explicitly CC0 bundle. Existing GSA and India import support
+permission for reproduction, so it is not redistributed here. GSA is also excluded from the bundled data. Existing GSA and India import support
 is unchanged. No crawl URL corpus is included.
 
 ## Data layout and schema
@@ -70,6 +79,7 @@ src/govdomains/data/bundled/
   govdirectory.parquet
   cisa_research.parquet
   govdirectory_research.parquet
+  uscityurl.parquet
   CC0-1.0.txt
 scripts/update_bundles.py
 ```

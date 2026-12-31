@@ -109,6 +109,7 @@ def test_every_shipped_bundle_loads_and_agrees_with_source_accounting():
         "govdirectory",
         "cisa_research",
         "govdirectory_research",
+        "uscityurl",
     }
     for name, entry in catalog.items():
         snapshot = load_bundled(name)
@@ -204,3 +205,32 @@ def test_missing_arrow_is_actionable_without_disabling_core(monkeypatch):
     assert Classifier().classify_one("agency.gov").label == "government"
     with pytest.raises(ImportError, match=r"govdomains\[data\]"):
         load_bundled("cisa")
+
+
+def test_municipal_source_scope_credit_and_dates():
+    cities = load_bundled("uscityurl")
+    entry = bundled_sources()["uscityurl"]
+    assert entry["default"] is False
+    assert entry["license"] == "CC-BY-4.0"
+    assert len({e.attributes["GEOID"] for e in cities.evidence}) == 13723
+    assert len(cities.hostnames) == 13633
+    assert sum(e.scope == "page" for e in cities.evidence) == 145
+    assert entry["inputs"][0]["counts"] == {
+        "rows": 19518,
+        "empty": 5795,
+        "invalid": 0,
+        "page_scoped": 145,
+    }
+    c = Classifier(cities.evidence, rules=())
+    dallas = c.classify_one("dallascityhall.com")
+    assert dallas.label == "government"
+    attrs = dallas.evidence[0].attributes
+    assert attrs["GEOID"] == "1600000US4819000"
+    assert attrs["MUNICIPALITY"] == "Dallas"
+    assert attrs["STATE"] == "Texas"
+    assert attrs["collection_month"] == "2022-09"
+    assert attrs["attribution"] == entry["attribution"]
+    assert "10.1177/23998083231190961" in attrs["attribution"]
+    assert attrs["license_url"] == "https://creativecommons.org/licenses/by/4.0/"
+    assert c.classify_one("dallascityhall.com", as_of="2022-09-30").label == "unknown"
+    assert c.classify_one("dospaloscity.wixsite.com").label == "unknown"

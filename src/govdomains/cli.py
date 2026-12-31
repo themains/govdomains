@@ -23,6 +23,11 @@ def parser() -> argparse.ArgumentParser:
     classify.add_argument("--file", type=Path)
     classify.add_argument("--snapshot", type=Path)
     classify.add_argument("--bundled", action="append", default=[], metavar="SOURCE")
+    classify.add_argument(
+        "--match-www",
+        action="store_true",
+        help="Try a registered domain and its www host for unmatched list lookups",
+    )
     classify.add_argument("--as-of")
     classify.add_argument("--allow-undated-rules", action="store_true")
     rules = commands.add_parser("rules", help="List the bundled discovery rules")
@@ -85,7 +90,10 @@ def main(argv=None) -> int:
             if args.bundled:
                 evidence += load_bundled(*args.bundled).evidence
             results = Classifier(evidence).classify(
-                values, as_of=args.as_of, allow_undated_rules=args.allow_undated_rules
+                values,
+                as_of=args.as_of,
+                match_www=args.match_www,
+                allow_undated_rules=args.allow_undated_rules,
             )
             for result in results:
                 sys.stdout.write(

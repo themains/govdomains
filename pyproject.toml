@@ -19,7 +19,12 @@ classifiers = [
   "Topic :: Internet :: WWW/HTTP",
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
-dependencies = ["idna>=3.7", "requests>=2.32", "urllib3>=2.2"]
+dependencies = [
+    "idna>=3.7",
+    "requests>=2.32",
+    "tldextract>=5.3",
+    "urllib3>=2.2",
+]
 
 [project.optional-dependencies]
 data = ["pyarrow>=22"]

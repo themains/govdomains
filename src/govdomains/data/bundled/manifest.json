@@ -818,6 +818,39 @@
       "rows": 10379,
       "sha256": "b29eb6f2552f96b661a75059490a9876f0bb313650c2b155c600285a983479d2",
       "upstream_revision": "3a294e2a12abf53a5a6f04a2657038e630393e76"
+    },
+    "uscityurl": {
+      "attribution": "Meng Cai, Huiqing Huang and Travis Decaminada (2023), UScityURL, https://github.com/caimeng2/UScityURL, https://doi.org/10.1177/23998083231190961. CC BY 4.0. govdomains omits blank URLs, normalizes hostnames and assigns page or host scope.",
+      "collection_month": "2022-09",
+      "date_basis": "Month from the codebook. Individual observation dates are unavailable. Includes corrections through February 2025.",
+      "default": false,
+      "file": "uscityurl.parquet",
+      "format": "uscityurl",
+      "hosts": 13633,
+      "inputs": [
+        {
+          "agency_rows": null,
+          "counts": {
+            "empty": 5795,
+            "invalid": 0,
+            "page_scoped": 145,
+            "rows": 19518
+          },
+          "fetched_at": null,
+          "raw_path": "data/raw/research/uscityurl.jsonl.gz",
+          "sha256": "da62363df7b6c27cf43171762638f409debac229b1ace2e463bab023f489bf20",
+          "source_updated_on": null,
+          "url": "https://raw.githubusercontent.com/caimeng2/UScityURL/f533039e410c7a1bb757c01959530999760eea69/UScityURL.csv"
+        }
+      ],
+      "label_basis": "source_membership",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "observed_on": null,
+      "population_completeness": "unknown",
+      "rows": 13723,
+      "sha256": "16d610bf73ce691aa911ab3611deb9115c084bf4ce50ff57817cb08b226570ed",
+      "upstream_revision": "f533039e410c7a1bb757c01959530999760eea69"
     }
   }
 }

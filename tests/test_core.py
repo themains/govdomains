@@ -160,3 +160,53 @@ def test_dates_and_batch_shape_validate():
         Classifier().classify_one("a.gov", as_of="not-a-date")
     with pytest.raises(TypeError):
         Classifier().classify("agency.gov")
+
+
+@pytest.mark.parametrize(
+    ("listed", "query"),
+    [("aacounty.org", "www.aacounty.org"), ("www.city.co.uk", "city.co.uk")],
+)
+def test_www_fallback(listed, query):
+    entry = Evidence(listed, "directory", observed_on="2025-01-01")
+    c = Classifier([entry], rules=[])
+    assert c.classify_one(query).label == "unknown"
+    assert c.classify_one(query, match_www=True, as_of="2024-12-31").label == "unknown"
+    result = c.classify_one(f"https://{query}/dept", match_www=True, as_of="2025-01-01")
+    assert (result.hostname, result.label, result.reason) == (
+        query,
+        "government",
+        "www_variant",
+    )
+    assert result.path_ignored
+    assert result.evidence == (entry,)
+
+
+@pytest.mark.parametrize(
+    "host", ["co.uk", "github.io", "agency.city.org", "www.city.org", "com"]
+)
+def test_www_boundaries(host):
+    c = Classifier([Evidence(host, "directory")], rules=[])
+    assert c.classify_one("www." + host, match_www=True).label == "unknown"
+
+
+def test_www_scope_and_conflicts():
+    listed = Evidence("city.org", "list")
+    negative = Evidence("city.org", "review", label="not_government")
+    direct = Evidence("www.city.org", "review", label="not_government")
+    for entries in (
+        [Evidence("city.org", "x", scope="page")],
+        [Evidence("city.org", "x", method="content")],
+        [listed, negative],
+        [negative],
+    ):
+        assert (
+            Classifier(entries).classify_one("www.city.org", match_www=True).label
+            == "unknown"
+        )
+    result = Classifier([direct, listed]).classify_one("www.city.org", match_www=True)
+    assert result.label == "not_government"
+    assert result.evidence == (direct,)
+    conflict = Classifier([direct, listed, Evidence("www.city.org", "x")]).classify_one(
+        "www.city.org", match_www=True
+    )
+    assert conflict.reason == "conflicting_evidence"

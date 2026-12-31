@@ -400,5 +400,24 @@
     "license_url": "https://www.govdirectory.org/about/",
     "observed_on": null,
     "upstream_revision": "3a294e2a12abf53a5a6f04a2657038e630393e76"
+  },
+  "uscityurl": {
+    "attribution": "Meng Cai, Huiqing Huang and Travis Decaminada (2023), UScityURL, https://github.com/caimeng2/UScityURL, https://doi.org/10.1177/23998083231190961. CC BY 4.0. govdomains omits blank URLs, normalizes hostnames and assigns page or host scope.",
+    "collection_month": "2022-09",
+    "date_basis": "Month from the codebook. Individual observation dates are unavailable. Includes corrections through February 2025.",
+    "default": false,
+    "format": "uscityurl",
+    "inputs": [
+      {
+        "fetched_at": null,
+        "raw_path": "data/raw/research/uscityurl.jsonl.gz",
+        "sha256": "da62363df7b6c27cf43171762638f409debac229b1ace2e463bab023f489bf20",
+        "url": "https://raw.githubusercontent.com/caimeng2/UScityURL/f533039e410c7a1bb757c01959530999760eea69/UScityURL.csv"
+      }
+    ],
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "observed_on": null,
+    "upstream_revision": "f533039e410c7a1bb757c01959530999760eea69"
   }
 }

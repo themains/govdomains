@@ -38,3 +38,15 @@ def test_cli_error_leaves_existing_output(tmp_path, capsys):
         == 2
     )
     assert target.read_text() == "preserve"
+
+
+def test_cli_www(tmp_path, capsys):
+    from govdomains import Evidence, Snapshot
+
+    snapshot = tmp_path / "list.json"
+    Snapshot((Evidence("city.org", "directory"),), {}).save(snapshot)
+    assert (
+        main(["classify", "--match-www", "--snapshot", str(snapshot), "www.city.org"])
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["reason"] == "www_variant"

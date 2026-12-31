@@ -105,7 +105,7 @@ def decode_bundle(content: bytes, entry: dict) -> Snapshot:
 def load_bundled(*names: str) -> Snapshot:
     """Load selected offline lists; default to the latest shipped source snapshots.
 
-    Research extracts with unknown collection dates require explicit selection.
+    Research extracts without exact observation dates require explicit selection.
     Shipped snapshots are not guaranteed to represent current source membership.
     """
     catalog = bundled_sources()

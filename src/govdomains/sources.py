@@ -48,6 +48,11 @@ FORMATS = {
         "\t",
         ["Name", "Type", "source_file", "Govdirectory URL", "source_updated_on"],
     ),
+    "uscityurl": (
+        "WEBSITE_URL",
+        ",",
+        ["GEOID", "MUNICIPALITY", "STATE", "WEBSITE_AVAILABLE"],
+    ),
     "generic": ("hostname", ",", []),
 }
 
@@ -109,6 +114,11 @@ def parse_list(
         if None in row:
             raise ValueError(f"Malformed CSV row {reader.line_num}")
         value = row.get(column)
+        if source_format == "uscityurl" and (
+            not all(row.get(key) for key in attributes)
+            or row["WEBSITE_AVAILABLE"] != ("1" if value and value.strip() else "0")
+        ):
+            raise ValueError(f"Inconsistent UScityURL row {reader.line_num}")
         if value is None or not value.strip():
             counts["empty"] += 1
             continue

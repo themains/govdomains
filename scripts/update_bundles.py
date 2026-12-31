@@ -256,6 +256,15 @@ def build():
                     e,
                     attributes={
                         **e.attributes,
+                        **{
+                            key: entry[key]
+                            for key in (
+                                "attribution",
+                                "license_url",
+                                "collection_month",
+                            )
+                            if "attribution" in entry and key in entry
+                        },
                         "raw_path": item["raw_path"],
                         "bundle": name,
                     },

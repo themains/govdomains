@@ -8,8 +8,8 @@
 
 `govdomains` helps you build a list of likely government hostnames and inspect
 why each one was included. It combines hostname patterns such as `.gov` with
-evidence from source lists. It ships selected CISA and Govdirectory lists and
-can collect more hosts from live sources or Common Crawl.
+evidence from source lists. It ships CISA, Govdirectory and UScityURL lists and can
+collect more hosts from live sources or Common Crawl.
 
 The unit is a hostname, including subdomains. The package keeps `agency.gov`
 and `www.agency.gov` separate. It accepts URLs as input, but classifies the
@@ -59,6 +59,18 @@ uses only patterns.
 | `govdirectory` | 12,792 | 2026-11-06 UTC collection | Yes |
 | `cisa_research` | 12,047 | Unknown, retained from gov_privacy | No |
 | `govdirectory_research` | 9,695 | Unknown, retained from gov_privacy | No |
+| `uscityurl` | 13,633 | September 2022, corrected through February 2025 | No |
+
+Use `load_bundled("uscityurl")` for the municipal list alone or
+`load_bundled("cisa", "govdirectory", "uscityurl")` to combine it with the defaults.
+The authors report only the collection month. Dated queries exclude these
+observations. An old address may have changed operators.
+
+[UScityURL](https://github.com/caimeng2/UScityURL) by Meng Cai, Huiqing Huang
+and Travis Decaminada ([2023](https://doi.org/10.1177/23998083231190961))
+is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+We omit blank URLs, normalize hostnames and distinguish pages from whole
+hosts. Keep this credit and note your changes when redistributing the data.
 
 The Govdirectory snapshot covers its 46 published jurisdiction pages, including
 the European Union. Those pages can omit government bodies. The package retains
@@ -131,6 +143,21 @@ fragment. When constructing `Evidence` yourself, pass the hostname and set
 `scope="page"` for a page listing. The default `scope="exact"` applies to the
 whole host even if you pass a URL. Exact evidence does not extend to the
 host's parent, siblings, or subdomains.
+
+### Optional www matching
+
+Use `classifier.classify_one("www.aacounty.org", match_www=True)` or
+`govdomains classify www.aacounty.org --snapshot gsa.json --match-www`.
+If the input has no decision or conflict, a positive exact list entry for
+`aacounty.org` can supply the label. The result keeps `www.aacounty.org`,
+reports `reason="www_variant"`, and shows the original listed hostname in
+`evidence`. Negative exact evidence on the alternate host blocks this inference.
+
+This works in either direction between a registered domain and its `www`
+host. The boundary comes from tldextract's offline Public Suffix List,
+including private suffixes. Other subdomains and page listings stay separate.
+The two sites can have different operators. Leave the option off when you
+need direct evidence for each host.
 
 ## Collect and combine sources
 
