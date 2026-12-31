@@ -11,7 +11,7 @@ why each one was included. It combines hostname patterns such as `.gov` with
 evidence from source lists. It ships CISA, Govdirectory and UScityURL lists and can
 collect more hosts from live sources or Common Crawl.
 
-The unit is a hostname, including subdomains. The package keeps `agency.gov`
+The affiliation classifier works on hostnames, including subdomains. The package keeps `agency.gov`
 and `www.agency.gov` separate. It accepts URLs as input, but classifies the
 hostname and reports when it ignores a path.
 
@@ -37,34 +37,61 @@ download.
 
 ## Score a captured page with piedomains
 
-Install the optional scorer from the tested revision. This brings in the
-full piedomains dependencies. Hostname classification works without them.
+A domain can host different material over time. A city can also publish
+services on a `.org` that no rule recognizes. Keep two observations for each
+capture. What evidence ties the hostname to government? What did the page
+serve when you collected it?
+
+The optional `content` extra installs [piedomains](https://pypi.org/project/piedomains/)
+and its machine learning dependencies. The models ship with piedomains
+and run offline. Hostname classification works without this extra.
 
 ```sh
-pip install 'piedomains @ git+https://github.com/themains/piedomains.git@b8b10e8e558db3662c8d1e7e4b7e3ece8b714f2a'
+pip install 'govdomains[data,content] @ git+https://github.com/themains/govdomains.git'
 ```
 
 ```python
 from pathlib import Path
-from govdomains import Classifier, score_content
+from govdomains import Classifier, load_bundled, score_content
 
-host = Classifier().classify_one("agency.example.org")
+classifier = Classifier(load_bundled().evidence)
+host = classifier.classify_one("www.sdcda.org")
 page = score_content(Path("homepage.html").read_bytes(), model="us")
 print(host.label, None if page is None else page["flag"])
 ```
 
-Pass HTML bytes or extracted text as a string. Use `model="international"`
-for the multilingual profile. For Common Crawl or archive records, extract
-the original response body and keep its date alongside the result. Compare
-the capture with domain evidence from the same period when available.
+For the December 31, 2026 capture of the San Diego County District Attorney
+homepage, this returned `unknown True`. The hostname and default lists gave
+no match. The page text gave us a reason to look at the site.
 
-A flag means the page resembles government homepages in the training
-sample. The margin is an uncalibrated score and `None` means the model
-abstained. The v1 models learned from directory labels. Performance on
-historical pages and interior pages remains unmeasured. Review both
-directions of disagreement, including public services on unusual domains
-and unrelated content on listed hosts. Neither score establishes ownership,
-authenticity or compromise. Content never changes the hostname label.
+Use the hostname that served the saved page. Preserve the requested hostname
+separately when a redirect changes it. Pass original HTML bytes or extracted
+text as a string. For Common Crawl and other archives, remove archive navigation
+and keep the capture date. Compare with dated hostname evidence from the same
+period where possible. Today's registration cannot establish past ownership.
+
+| Hostname evidence | Page flag | What to review |
+|---|---|---|
+| Unknown | True | A possible public service outside familiar namespaces. Verify the institution before adding the host. |
+| Unknown | False | Neither method identified a candidate. A public service can still be missed. |
+| Government | False | An unusual page, unrelated material or a model miss. Check the capture and redirects. |
+| Government | True | The page resembles government sites. A placeholder or a page with unrelated ads can also score highly. |
+| Any | No result (`None`) | The model lacked usable text. Keep the host in the inventory. |
+
+Short pages can return `None`. For example, the US profile requires at least
+50 words after address filtering. A failed fetch is a separate collection
+outcome. Record it before calling the scorer.
+
+The US profile is the default. Use `model="international"` for the multilingual
+profile. A flag means the margin reached that profile's threshold. The margin
+is not a probability. Scores never change hostname labels or establish
+ownership, authenticity, expiration or compromise.
+
+The [models](https://huggingface.co/gojiberries/piedomains-government)
+learned from [directory labels](https://huggingface.co/datasets/gojiberries/piedomains-government-labels).
+Some listings describe a different organization from the one shown in the
+capture. Evaluation measures agreement with those lists. Historical pages
+and interior pages have no separate benchmark.
 
 ## Use the bundled lists offline
 

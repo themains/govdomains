@@ -32,18 +32,19 @@ def score_content(
     """
     if not isinstance(page, (str, bytes)):
         raise TypeError("Pass extracted text or HTML bytes")
+    install = "Install govdomains[content] to enable government page scoring"
     try:
-        scorer = import_module("piedomains.classify.government")
+        scorer = import_module("piedomains")
     except ModuleNotFoundError as exc:
-        if exc.name not in {
-            "piedomains",
-            "piedomains.classify",
-            "piedomains.classify.government",
-        }:
+        if exc.name != "piedomains":
             raise
-        raise ImportError(
-            "Install piedomains with government scoring as shown in the README"
-        ) from exc
-    if isinstance(page, bytes):
-        return scorer.score_government_html(page, model=model)
-    return scorer.score_government(page, model=model)
+        raise ImportError(install) from exc
+    try:
+        predict = (
+            scorer.score_government_html
+            if isinstance(page, bytes)
+            else scorer.score_government
+        )
+    except AttributeError as exc:
+        raise ImportError(install) from exc
+    return predict(page, model=model)

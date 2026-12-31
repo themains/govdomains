@@ -14,6 +14,15 @@ Classification
    govdomains.normalize_hostname
    govdomains.load_rules
 
+Captured pages
+--------------
+
+.. autosummary::
+   :toctree: api
+
+   govdomains.score_content
+   govdomains.ContentScore
+
 Bundled lists and snapshots
 --------------------------------
 
