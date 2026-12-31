@@ -3,12 +3,14 @@
 from importlib.metadata import version
 
 from .bundled import bundled_sources, load_bundled
+from .content import ContentScore, score_content
 from .core import Classifier, Evidence, Result, Rule, load_rules
 from .normalize import normalize_hostname
 from .snapshot import Snapshot
 
 __all__ = [
     "Classifier",
+    "ContentScore",
     "Evidence",
     "Result",
     "Rule",
@@ -17,6 +19,7 @@ __all__ = [
     "load_bundled",
     "load_rules",
     "normalize_hostname",
+    "score_content",
 ]
 
 __version__ = version("govdomains")

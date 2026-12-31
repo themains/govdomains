@@ -35,6 +35,37 @@ classification work offline; fetching lists and querying Common Crawl require
 explicit calls. You do not need a model, browser, paid API, or separate dataset
 download.
 
+## Score a captured page with piedomains
+
+Install the optional scorer from the tested revision. This brings in the
+full piedomains dependencies. Hostname classification works without them.
+
+```sh
+pip install 'piedomains @ git+https://github.com/themains/piedomains.git@b8b10e8e558db3662c8d1e7e4b7e3ece8b714f2a'
+```
+
+```python
+from pathlib import Path
+from govdomains import Classifier, score_content
+
+host = Classifier().classify_one("agency.example.org")
+page = score_content(Path("homepage.html").read_bytes(), model="us")
+print(host.label, None if page is None else page["flag"])
+```
+
+Pass HTML bytes or extracted text as a string. Use `model="international"`
+for the multilingual profile. For Common Crawl or archive records, extract
+the original response body and keep its date alongside the result. Compare
+the capture with domain evidence from the same period when available.
+
+A flag means the page resembles government homepages in the training
+sample. The margin is an uncalibrated score and `None` means the model
+abstained. The v1 models learned from directory labels. Performance on
+historical pages and interior pages remains unmeasured. Review both
+directions of disagreement, including public services on unusual domains
+and unrelated content on listed hosts. Neither score establishes ownership,
+authenticity or compromise. Content never changes the hostname label.
+
 ## Use the bundled lists offline
 
 ```python
@@ -315,10 +346,6 @@ jurisdictions, languages, conventional and nonstandard namespaces, shared
 hosts, and ambiguous public bodies. It should measure pattern-only, list-only,
 and combined classification separately from how many candidate hosts each
 collection method finds.
-
-Content models such as piedomains, automatic inference of government tiers,
-and a maintained global dataset are not implemented. Adding them requires
-measuring their contribution and maintenance costs.
 
 The [changelog](https://themains.github.io/govdomains/changelog.html) records
 development history.
