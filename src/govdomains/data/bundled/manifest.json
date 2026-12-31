@@ -35,7 +35,7 @@
       "observed_on": "2026-11-06",
       "population_completeness": "unknown",
       "rows": 17025,
-      "sha256": "ddc226c1eb9e15560babf67169fbb50a50c6ed698e9ec7e4a6d8f7b7a0425662",
+      "sha256": "de6ef6861df6466211a127e806c39bab22b1041c74c3328470d5bc9a3051cfd4",
       "upstream_revision": "8799d89db33ea564b66d7cb541126cfe738cbc81"
     },
     "cisa_research": {

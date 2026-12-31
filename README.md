@@ -157,7 +157,9 @@ retries transient HTTP failures.
 
 A checkpoint records completed pages. Rerunning the same query resumes from the
 last completed page. `--max-pages` sets the total page budget, including pages
-already checkpointed. Use a separate checkpoint for each query.
+already checkpointed. Use a separate checkpoint for each query. If the index
+reports a different page count, collection stops and leaves the checkpoint
+intact. Restart with a new checkpoint path to read the index from the beginning.
 
 The collector reads URL records and saves one summary per host, with its first
 and last capture timestamps. It does not save the URLs or page bodies. If
@@ -200,6 +202,7 @@ The importer supports `cisa`, `gsa`, `india`, `govdirectory`, and `generic`
 formats. Generic CSV expects a `hostname` column; use `--column` and
 `--delimiter` for other tables. The importer preserves selected institutional
 attributes, counts missing and invalid values, and rejects incompatible schemas.
+Both list and crawl imports reject duplicate column names.
 It treats URLs with a path beyond the root as evidence about that page, which
 alone cannot label the host government. Files without a supplied observation
 date stay undated; filenames and Git history do not determine that date.

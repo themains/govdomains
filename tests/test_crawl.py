@@ -116,6 +116,22 @@ def test_zero_pages_and_country_patterns():
         patterns_for("Unknown")
 
 
+@pytest.mark.parametrize("pages", [1, 3])
+def test_changed_page_count_invalidates_resume(tmp_path, pages):
+    path = tmp_path / "checkpoint.json"
+    session = Session(
+        Response({"pages": 2}),
+        Response(records=[capture("old.gov")]),
+        Response({"pages": pages}),
+    )
+    client = CommonCrawl("CC-MAIN-2024-30", session=session, delay=0)
+    client.collect("gov", checkpoint=path)
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="page count changed"):
+        client.collect("gov", checkpoint=path)
+    assert path.read_bytes() == before
+
+
 def test_smaller_budget_does_not_return_a_larger_checkpoint(tmp_path):
     path = tmp_path / "checkpoint.json"
     session = Session(
@@ -128,6 +144,14 @@ def test_smaller_budget_does_not_return_a_larger_checkpoint(tmp_path):
     client.collect("gov", max_pages=None, checkpoint=path)
     with pytest.raises(ValueError, match="budget"):
         client.collect("gov", max_pages=1, checkpoint=path)
+
+
+@pytest.mark.parametrize("field", ["url", "timestamp"])
+def test_duplicate_crawl_headers(tmp_path, field):
+    path = tmp_path / "crawl.csv"
+    path.write_text(f"url,timestamp,{field}\n")
+    with pytest.raises(ValueError, match=f"Duplicate CSV column: {field}"):
+        import_crawl_csv(path, source="test")
 
 
 def test_import_notebook_crawl_csv(tmp_path):

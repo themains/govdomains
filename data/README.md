@@ -35,7 +35,8 @@ accuracy are unknown.
   Fetching resolves the upstream Git commit first and downloads the CSV and
   license at that immutable revision. The raw body retains the original CSV;
   normalized tables omit security-contact email fields and retain institutional
-  name, source domain type, agency, city, and state where present.
+  name, suborganization name, source domain type, agency, city, and state where
+  present.
 - **Govdirectory:** [country index](https://www.govdirectory.org/countries/),
   with [CC0 data terms](https://www.govdirectory.org/about/). The site's download
   button constructs a TSV in JavaScript from each agency table. The parser reads

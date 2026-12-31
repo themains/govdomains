@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import io
+from collections import Counter
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -27,7 +28,14 @@ FORMATS = {
     "cisa": (
         "Domain name",
         ",",
-        ["Domain type", "Agency", "Organization name", "City", "State"],
+        [
+            "Domain type",
+            "Agency",
+            "Organization name",
+            "Suborganization name",
+            "City",
+            "State",
+        ],
     ),
     "gsa": (
         "Domain name",
@@ -61,6 +69,13 @@ def http_session() -> requests.Session:
     return session
 
 
+def _check_csv_headers(reader: csv.DictReader) -> None:
+    """Reject duplicate names before DictReader silently keeps the last value."""
+    for name, count in Counter(reader.fieldnames or ()).items():
+        if count > 1:
+            raise ValueError(f"Duplicate CSV column: {name}")
+
+
 def parse_list(
     content: str,
     *,
@@ -84,6 +99,7 @@ def parse_list(
     reader = csv.DictReader(
         io.StringIO(content.lstrip("\ufeff")), delimiter=delimiter or default_delimiter
     )
+    _check_csv_headers(reader)
     if reader.fieldnames is None or column not in reader.fieldnames:
         raise ValueError(f"Source must contain column {column!r}")
     evidence = []

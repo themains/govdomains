@@ -131,6 +131,18 @@ def test_every_shipped_bundle_loads_and_agrees_with_source_accounting():
     assert files("govdomains").joinpath("data/bundled/CC0-1.0.txt").is_file()
 
 
+def test_shipped_cisa_suborganizations():
+    names = {
+        item.hostname: item.attributes["Suborganization name"]
+        for item in load_bundled("cisa").evidence
+        if "Suborganization name" in item.attributes
+    }
+    assert len(names) == 870
+    assert names["fbiic.gov"] == (
+        "The Financial and Banking Information Infrastructure Committee"
+    )
+
+
 def test_defaults_exclude_undated_research_and_historical_inferences():
     snapshot = load_bundled()
     assert {e.attributes["bundle"] for e in snapshot.evidence} == {

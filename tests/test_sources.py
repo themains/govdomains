@@ -8,17 +8,23 @@ from govdomains.sources import parse_list
 
 def test_cisa_preserves_types_but_not_contacts():
     source = (
-        "Domain name,Domain type,Security contact email\n"
-        "city.gov,City,private@example.org\n"
+        "Domain name,Domain type,Suborganization name,Security contact email\n"
+        "city.gov,City,City Clerk,private@example.org\n"
     )
     snapshot = parse_list(
         source, source="cisa:test", source_format="cisa", observed_on="2024-01-01"
     )
     assert snapshot.evidence[0].attributes == {
         "Domain type": "City",
+        "Suborganization name": "City Clerk",
         "source_value": "city.gov",
     }
     assert snapshot.evidence[0].observed_on == "2024-01-01"
+
+
+def test_duplicate_list_headers():
+    with pytest.raises(ValueError, match="Duplicate CSV column: hostname"):
+        parse_list("hostname,hostname\nagency.gov,third-party.example", source="test")
 
 
 def test_import_reports_missing_invalid_and_shared_hosts():

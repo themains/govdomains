@@ -13,7 +13,7 @@ import requests
 from .core import Evidence, load_rules
 from .normalize import normalize_hostname
 from .snapshot import Snapshot
-from .sources import http_session
+from .sources import _check_csv_headers, http_session
 
 
 def _observe(hosts: dict, record: dict, suffix: str | None = None) -> None:
@@ -51,6 +51,7 @@ def import_crawl_csv(path: str | Path, *, source: str) -> Snapshot:
     count = 0
     with Path(path).open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
+        _check_csv_headers(reader)
         if not reader.fieldnames or not {"url", "timestamp"} <= set(reader.fieldnames):
             raise ValueError("Crawl CSV must contain url and timestamp columns")
         for record in reader:
@@ -141,12 +142,14 @@ class CommonCrawl:
         query = {"index": self.index, "suffix": suffix, "page_size": 1}
         hosts: dict[str, tuple[str, str]] = {}
         next_page = 0
+        saved_pages = None
         capture_count = 0
         if checkpoint and Path(checkpoint).exists():
             saved = Snapshot.load(checkpoint)
             if saved.metadata.get("query") != query:
                 raise ValueError("Checkpoint belongs to a different query")
             next_page = saved.metadata["next_page"]
+            saved_pages = saved.metadata["total_pages"]
             capture_count = saved.metadata["capture_count"]
             hosts = {
                 e.hostname: (
@@ -164,7 +167,8 @@ class CommonCrawl:
         pages = page_info.get("pages")
         if type(pages) is not int or pages < 0:
             raise ValueError("Common Crawl returned an invalid page count")
-        if next_page > pages:
+        # A different total can move records across already-read page boundaries.
+        if next_page > pages or (saved_pages is not None and saved_pages != pages):
             raise ValueError("Index page count changed; use a new checkpoint")
         stop = pages if max_pages is None else min(pages, max_pages)
         if next_page > stop:
