@@ -20,10 +20,10 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = [
-    "idna>=3.7",
-    "requests>=2.32",
+    "idna>=3.10",
+    "requests>=2.32.2",
     "tldextract>=5.3",
-    "urllib3>=2.2",
+    "urllib3>=2.2.1",
 ]
 
 [project.optional-dependencies]

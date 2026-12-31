@@ -749,12 +749,12 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "beautifulsoup4", marker = "extra == 'collect'", specifier = ">=4.13" },
-    { name = "idna", specifier = ">=3.7" },
+    { name = "idna", specifier = ">=3.10" },
     { name = "piedomains", marker = "extra == 'content'", specifier = ">=0.21.0" },
     { name = "pyarrow", marker = "extra == 'data'", specifier = ">=22" },
-    { name = "requests", specifier = ">=2.32" },
+    { name = "requests", specifier = ">=2.32.2" },
     { name = "tldextract", specifier = ">=5.3" },
-    { name = "urllib3", specifier = ">=2.2" },
+    { name = "urllib3", specifier = ">=2.2.1" },
 ]
 provides-extras = ["data", "collect", "content"]
 
