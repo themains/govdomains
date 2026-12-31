@@ -1,6 +1,10 @@
 # Patterns are written without a scheme: preen's links check scans this file
 # too, and a pattern with one would be extracted and checked as a link.
 exclude = [
+  # Private suffix and unknown suffix fixtures in test_links.py.
+  '//a[.]github[.]io/$',
+  '//b[.]github[.]io/docs$',
+  '//foo[.]invalid/?$',
   # Normalization and rejection fixtures are not live destinations.
   '//(user:secret@)?agency\.gov(?:/.*|\./.*)?$',
   '//xn--zfr164b\.cn/',

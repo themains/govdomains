@@ -8,7 +8,7 @@ from urllib.parse import urljoin, urlsplit
 from .sources import parse_list
 
 
-def soup_from_html(content: str):
+def soup_from_html(content: str | bytes):
     """Parse an archived page with the optional collection dependencies."""
     from bs4 import BeautifulSoup
 

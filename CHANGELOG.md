@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extract external links from saved HTML with their source, date, anchor text and surrounding context.
+
 - Score captured text or HTML with piedomains independently of hostname evidence.
 
 - Add the opt-in UScityURL municipal website list by Cai, Huang and Decaminada (CC BY 4.0).

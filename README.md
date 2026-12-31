@@ -35,6 +35,39 @@ classification work offline; fetching lists and querying Common Crawl require
 explicit calls. You do not need a model, browser, paid API, or separate dataset
 download.
 
+## Discover candidates from outbound links
+
+A county directory might link to its health department, its web designer
+and a social media profile. Use the surrounding words to decide which
+destinations to investigate. Install the `collect` extra for HTML parsing.
+
+```python
+from govdomains import Classifier, extract_outbound_links
+
+links = extract_outbound_links(
+    '<p>Health Department: <a href="//clinic.example.org/">Services</a></p>',
+    source_url="https://agency.gov/directory",
+    observed_on="2026-12-01",
+)
+classifier = Classifier()
+for link in links:
+    if classifier.classify_one(link.hostname, match_www=True).label == "unknown":
+        print(link.hostname, link.scope, link.context)
+# clinic.example.org root Health Department: Services
+```
+
+Pass HTML bytes or text and the original page URL after redirects. For archived
+pages, use the original response body and capture date. The extractor works
+offline and returns one record per link in document order, including repeats.
+Use `Classifier(load_bundled().evidence)` to check source lists as well.
+
+Links within one registrable domain are skipped. The packaged suffix list
+recognizes private hosting boundaries such as separate tenants on GitHub Pages.
+Unknown suffixes, invalid addresses and non-web links are skipped. A non-root
+path, query or fragment gives `page` scope. Even a `root` link only suggests a
+candidate. Check the destination before adding evidence. When counting referrals,
+count distinct sources and inspect shared services and vendor credits.
+
 ## Score a captured page with piedomains
 
 A domain can host different material over time. A city can also publish
