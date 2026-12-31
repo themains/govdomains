@@ -6,16 +6,22 @@ are executed by Sphinx's doctest builder during local checks and documentation C
 ## Choose the source snapshots
 
 Inspect the catalog before combining observations. The names ending in
-`_research` identify the original undated extracts; the other two identify
-the latest shipped snapshots, whose retrieval dates are in the catalog.
+`_research` identify the original undated extracts. CISA and Govdirectory are the
+defaults. Select UScityURL by name to include the municipal research data.
 
 ```{doctest}
 >>> from govdomains import Classifier, Snapshot, bundled_sources, load_bundled
 >>> sorted(bundled_sources())
-['cisa', 'cisa_research', 'govdirectory', 'govdirectory_research']
+['cisa', 'cisa_research', 'govdirectory', 'govdirectory_research', 'uscityurl']
 >>> snapshot = load_bundled()
 >>> len(snapshot.hostnames)
 29805
+>>> cities = load_bundled("uscityurl")
+>>> len(cities.evidence), len(cities.hostnames)
+(13723, 13633)
+>>> dallas = Classifier(cities.evidence, rules=()).classify_one("dallascityhall.com")
+>>> dallas.evidence[0].attributes["MUNICIPALITY"]
+'Dallas'
 ```
 
 These are candidate hostnames, including subdomains and page-scoped listings.

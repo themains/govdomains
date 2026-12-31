@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add the opt-in UScityURL municipal website list by Cai, Huang and Decaminada (CC BY 4.0).
+
+- Add optional www matching for registered domains with exact list evidence.
+
 - Stop Common Crawl resumes if the index page count has changed. The existing checkpoint stays intact.
 - Reject duplicate column names in list and crawl imports.
 - Preserve CISA suborganization names in imports and restore 870 values in the bundled snapshot.

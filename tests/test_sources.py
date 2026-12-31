@@ -151,3 +151,14 @@ def test_whitespace_does_not_change_import_scope(address, scope, expected_label)
     assert result.hostname == "platform.example"
     assert result.label == expected_label
     assert result.path_ignored == (scope == "page")
+
+
+@pytest.mark.parametrize("row", ["0,https://example.org", "1,", "2,"])
+def test_municipal_availability_must_agree_with_url(row):
+    with pytest.raises(ValueError, match="Inconsistent UScityURL"):
+        parse_list(
+            "GEOID,MUNICIPALITY,STATE,WEBSITE_AVAILABLE,WEBSITE_URL\n"
+            f"123,Example,Utah,{row}\n",
+            source="test",
+            source_format="uscityurl",
+        )

@@ -7,6 +7,8 @@ from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from importlib.resources import files
 
+import tldextract
+
 from .normalize import normalize_hostname, parse_address
 
 LABELS = {"government", "not_government", "unknown"}
@@ -115,8 +117,21 @@ def load_rules() -> tuple[Rule, ...]:
     return tuple(Rule(**record) for record in data["rules"])
 
 
+# Use the packaged suffix list so classification never needs network or disk cache.
+_extract = tldextract.TLDExtract(
+    suffix_list_urls=(), cache_dir=None, include_psl_private_domains=True
+)
+
+
+def _www_variant(host: str) -> str | None:
+    base = host.removeprefix("www.")
+    if not base or _extract(base).top_domain_under_public_suffix != base:
+        return None
+    return base if host != base else "www." + base
+
+
 class Classifier:
-    """Classify offline. List evidence applies to exact hosts, never descendants.
+    """Classify offline. List evidence applies to exact hosts by default.
 
     ``as_of`` filters evidence observations, not ownership intervals. Undated
     rules are excluded from historical queries unless explicitly opted in.
@@ -137,8 +152,13 @@ class Classifier:
         *,
         as_of: str | None = None,
         allow_undated_rules: bool = False,
+        match_www: bool = False,
     ) -> Result:
-        """Infer affiliation for one hostname or URL from eligible signals."""
+        """Infer affiliation for one hostname or URL from eligible signals.
+
+        With match_www, an unresolved host can use a positive list entry for
+        the registered domain or its www host. Direct decisions take priority.
+        """
         validate_date(as_of)
         cutoff = as_of or datetime.now(UTC).date().isoformat()
         try:
@@ -158,6 +178,51 @@ class Classifier:
         if matches:
             longest = max(len(r.suffix.split(".")) for r in matches)
             matches = [r for r in matches if len(r.suffix.split(".")) == longest]
+        evidence = self._eligible(host, as_of, cutoff)
+        labels = {r.label for r in matches} | {
+            e.label for e in evidence if e.scope == "exact"
+        }
+        labels.discard("unknown")
+        via_www = False
+        if match_www and not labels and (other := _www_variant(host)):
+            alternate = tuple(
+                e for e in self._eligible(other, as_of, cutoff) if e.scope == "exact"
+            )
+            if any(
+                e.method == "list" and e.label == "government" for e in alternate
+            ) and not any(e.label == "not_government" for e in alternate):
+                evidence += tuple(
+                    e
+                    for e in alternate
+                    if e.method == "list" and e.label == "government"
+                )
+                labels.add("government")
+                via_www = True
+        conflict = len(labels) > 1
+        label = next(iter(labels)) if len(labels) == 1 else "unknown"
+        return Result(
+            host,
+            label,
+            "ok",
+            (
+                "conflicting_evidence"
+                if conflict
+                else "www_variant"
+                if via_www
+                else "matched"
+                if labels
+                else "no_signal"
+            ),
+            tuple(matches),
+            evidence,
+            path_ignored,
+            bool(as_of and any(r.valid_from is None for r in matches)),
+            cutoff,
+        )
+
+    def _eligible(
+        self, host: str, as_of: str | None, cutoff: str
+    ) -> tuple[Evidence, ...]:
         evidence = tuple(
             e
             for e in self._evidence.get(host, ())
@@ -182,29 +247,7 @@ class Classifier:
                 )
                 for e in evidence
             )
-        labels = {r.label for r in matches} | {
-            e.label for e in evidence if e.scope == "exact"
-        }
-        labels.discard("unknown")
-        conflict = len(labels) > 1
-        label = next(iter(labels)) if len(labels) == 1 else "unknown"
-        return Result(
-            host,
-            label,
-            "ok",
-            (
-                "conflicting_evidence"
-                if conflict
-                else "matched"
-                if labels
-                else "no_signal"
-            ),
-            tuple(matches),
-            evidence,
-            path_ignored,
-            bool(as_of and any(r.valid_from is None for r in matches)),
-            cutoff,
-        )
+        return evidence
 
     def classify(self, values: Iterable[str], **kwargs) -> list[Result]:
         """Classify an iterable of hostnames using the same date and rule options."""
