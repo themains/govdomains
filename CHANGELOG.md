@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Score captured text or HTML with piedomains independently of hostname evidence.
+
 - Add the opt-in UScityURL municipal website list by Cai, Huang and Decaminada (CC BY 4.0).
 
 - Add optional www matching for registered domains with exact list evidence.

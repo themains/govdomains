@@ -20,15 +20,16 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = [
-    "idna>=3.7",
-    "requests>=2.32",
+    "idna>=3.10",
+    "requests>=2.32.2",
     "tldextract>=5.3",
-    "urllib3>=2.2",
+    "urllib3>=2.2.1",
 ]
 
 [project.optional-dependencies]
 data = ["pyarrow>=22"]
 collect = ["beautifulsoup4>=4.13"]
+content = ["piedomains>=0.21.0"]
 
 [project.urls]
 Homepage = "https://github.com/themains/govdomains"

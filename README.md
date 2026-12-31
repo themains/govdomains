@@ -11,7 +11,7 @@ why each one was included. It combines hostname patterns such as `.gov` with
 evidence from source lists. It ships CISA, Govdirectory and UScityURL lists and can
 collect more hosts from live sources or Common Crawl.
 
-The unit is a hostname, including subdomains. The package keeps `agency.gov`
+The affiliation classifier works on hostnames, including subdomains. The package keeps `agency.gov`
 and `www.agency.gov` separate. It accepts URLs as input, but classifies the
 hostname and reports when it ignores a path.
 
@@ -34,6 +34,64 @@ when using only patterns, local CSV imports, and network collection. Import and
 classification work offline; fetching lists and querying Common Crawl require
 explicit calls. You do not need a model, browser, paid API, or separate dataset
 download.
+
+## Score a captured page with piedomains
+
+A domain can host different material over time. A city can also publish
+services on a `.org` that no rule recognizes. Keep two observations for each
+capture. What evidence ties the hostname to government? What did the page
+serve when you collected it?
+
+The optional `content` extra installs [piedomains](https://pypi.org/project/piedomains/)
+and its machine learning dependencies. The models ship with piedomains
+and run offline. Hostname classification works without this extra.
+
+```sh
+pip install 'govdomains[data,content] @ git+https://github.com/themains/govdomains.git'
+```
+
+```python
+from pathlib import Path
+from govdomains import Classifier, load_bundled, score_content
+
+classifier = Classifier(load_bundled().evidence)
+host = classifier.classify_one("www.sdcda.org")
+page = score_content(Path("homepage.html").read_bytes(), model="us")
+print(host.label, None if page is None else page["flag"])
+```
+
+For the December 31, 2026 capture of the San Diego County District Attorney
+homepage, this returned `unknown True`. The hostname and default lists gave
+no match. The page text gave us a reason to look at the site.
+
+Use the hostname that served the saved page. Preserve the requested hostname
+separately when a redirect changes it. Pass original HTML bytes or extracted
+text as a string. For Common Crawl and other archives, remove archive navigation
+and keep the capture date. Compare with dated hostname evidence from the same
+period where possible. Today's registration cannot establish past ownership.
+
+| Hostname evidence | Page flag | What to review |
+|---|---|---|
+| Unknown | True | A possible public service outside familiar namespaces. Verify the institution before adding the host. |
+| Unknown | False | Neither method identified a candidate. A public service can still be missed. |
+| Government | False | An unusual page, unrelated material or a model miss. Check the capture and redirects. |
+| Government | True | The page resembles government sites. A placeholder or a page with unrelated ads can also score highly. |
+| Any | No result (`None`) | The model lacked usable text. Keep the host in the inventory. |
+
+Short pages can return `None`. For example, the US profile requires at least
+50 words after address filtering. A failed fetch is a separate collection
+outcome. Record it before calling the scorer.
+
+The US profile is the default. Use `model="international"` for the multilingual
+profile. A flag means the margin reached that profile's threshold. The margin
+is not a probability. Scores never change hostname labels or establish
+ownership, authenticity, expiration or compromise.
+
+The [models](https://huggingface.co/gojiberries/piedomains-government)
+learned from [directory labels](https://huggingface.co/datasets/gojiberries/piedomains-government-labels).
+Some listings describe a different organization from the one shown in the
+capture. Evaluation measures agreement with those lists. Historical pages
+and interior pages have no separate benchmark.
 
 ## Use the bundled lists offline
 
@@ -315,10 +373,6 @@ jurisdictions, languages, conventional and nonstandard namespaces, shared
 hosts, and ambiguous public bodies. It should measure pattern-only, list-only,
 and combined classification separately from how many candidate hosts each
 collection method finds.
-
-Content models such as piedomains, automatic inference of government tiers,
-and a maintained global dataset are not implemented. Adding them requires
-measuring their contribution and maintenance costs.
 
 The [changelog](https://themains.github.io/govdomains/changelog.html) records
 development history.
